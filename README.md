@@ -1,37 +1,41 @@
 # OCR
 
-A local web app that turns PDFs and images into text. You drop a file into the browser
-page, and the text appears word by word next to the original page while the model reads
-it. Plots and pictures are cut out as image files, tables keep their rows and columns,
-and formulas come out as LaTeX. Everything runs on your own GPU; no file leaves your
-computer.
+A local web app that turns PDFs and images into text. Drop a file into the browser page,
+and the text streams in next to the original page as the model reads it. Plots and
+pictures are cropped out as image files, tables keep their rows and columns, and formulas
+come out as LaTeX. Everything runs on your own GPU; no file leaves your computer.
 
-The app uses two models from PaddlePaddle: [PP-DocLayoutV4](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors)
-finds the regions of a page, and [PaddleOCR-VL-1.8](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8)
-(0.9 billion parameters) reads them.
+The app uses two models from PaddlePaddle:
+[PP-DocLayoutV4](https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_safetensors) detects
+the regions on a page, and
+[PaddleOCR-VL-1.8](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) (0.9B parameters)
+reads them.
 
 ## Requirements
 
-| | Linux | Windows |
+| GPU | Linux | Windows |
 |---|---|---|
-| NVIDIA GPU (CUDA 13.0) | yes | yes |
-| AMD GPU (ROCm 7.2) | yes | no |
+| NVIDIA (CUDA 13.0) | yes | yes |
+| AMD (ROCm 7.2) | yes | no |
 
-You need the following on either system:
+On both Linux and Windows, you need:
 
-- [uv](https://docs.astral.sh/uv/), the Python package manager. It installs the right
-  Python version (3.12) by itself.
-- About 20 GB of free disk space: about 15 GB for PyTorch and the other packages, and about
-  2 GB for the models.
+- [uv](https://docs.astral.sh/uv/), the Python package manager (installs Python 3.12
+  automatically).
+- About 20 GB of free disk space: about 15 GB for PyTorch and other Python packages, about
+  2 GB for the models, plus the uv download cache.
 - About 3 GB of free GPU memory.
-- An NVIDIA GPU needs a driver recent enough for CUDA 13.0 (driver version 580 or newer).
-  You do not need to install the CUDA toolkit.
-- An AMD GPU needs the `amdgpu` kernel driver, which ships with current Linux kernels, and
-  read and write access to `/dev/kfd`. On most distributions, membership in the `render`
-  group gives that access. You do not need to install ROCm.
 
-The app has been tested on Linux with an AMD Radeon 780M. The CUDA path and Windows have
-not been tested yet.
+Depending on your GPU, you also need:
+
+- NVIDIA (Linux or Windows): a driver recent enough for CUDA 13.0 (driver 580 or newer).
+  You do not need to install the CUDA toolkit.
+- AMD (Linux only): the `amdgpu` kernel driver (included in current Linux kernels) and
+  read/write access to `/dev/kfd`. On most distributions, membership in the `render` group
+  grants that access. You do not need to install ROCm.
+
+Tested on Linux with an AMD Radeon 780M. The CUDA path and Windows have not been tested
+yet.
 
 ## Quickstart
 
@@ -43,13 +47,13 @@ not been tested yet.
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. Download the app:
+2. Clone the repository:
 
    ```bash
    git clone https://github.com/manuelhopp/OCR.git
    ```
 
-3. Start it:
+3. Start the app:
 
    ```bash
    cd OCR && uv run ocr
@@ -63,63 +67,64 @@ not been tested yet.
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. Download the app:
+2. Clone the repository:
 
    ```powershell
    git clone https://github.com/manuelhopp/OCR.git
    ```
 
-3. Start it:
+3. Start the app:
 
    ```powershell
    cd OCR; uv run ocr
    ```
 
-The first start takes several minutes, because uv downloads PyTorch and the app downloads
-the models. Your browser opens
-http://127.0.0.1:8000 by itself. If another program already uses port 8000, the app takes
-the next free port and prints it.
+The first start takes several minutes while uv installs PyTorch and the app downloads the
+models. Your browser opens http://127.0.0.1:8000 automatically. If port 8000 is already in
+use, the app picks the next free port and prints it.
 
 ## Using the app
 
-Drop a PDF or an image onto the page, or click the drop area to choose a file. You can
-drop a file while the models are still loading; reading starts once they are ready. A new
-file stops the one that is running, and so does the Stop button.
+Drop a PDF or an image onto the page, or click the drop area to choose a file (up to
+200 MB). You can drop a file while the models are still loading; reading starts once they
+are ready. Dropping a new file stops the current run, and so does the Stop button.
 
-The left half of each page shows the original with boxes around the detected regions.
-The right half shows the text as it is read. The view follows the newest text until you
-scroll up, and follows again once you scroll back to the end.
+Each page shows the original on the left with boxes around the detected regions and the
+text on the right as it is read. The Show original toggle hides or shows the page preview.
+The view follows the newest text until you scroll up, and resumes following once you
+scroll back to the bottom.
 
-When reading is done, four buttons export the result:
+Three buttons export the result:
 
 | Button | Result |
 |---|---|
-| Copy | The text as Markdown on the clipboard. |
-| Save .md | A Markdown file. |
-| Save .zip | The Markdown file plus a `figures/` folder; replaces Save .md when the document has figures. |
-| Save PDF | The original document with an invisible text layer, so it can be searched and the text can be selected. |
+| Copy | Copies the text as Markdown to the clipboard. |
+| Save .md / Save .zip | Downloads a Markdown file, or a `.zip` with the Markdown file and a `figures/` folder once a document with figures finishes. |
+| Save PDF | Downloads the original document with an invisible text layer for search and text selection. |
 
-Save PDF adds the text layer only to pages without text of their own, such as scans.
-Pages of a PDF that was made on a computer already contain their text, and a second copy
-would make every search hit appear twice.
+Each extracted figure also has a Save image link underneath it.
+
+Save PDF adds the text layer only to pages without embedded text, such as scans. Pages
+that already contain selectable text are left untouched so search hits and copy-paste do
+not appear twice.
 
 ## Options
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--port` | First port to try | 8000 |
-| `--host` | Address to listen on | 127.0.0.1 |
-| `--backend rocm` or `--backend cuda` | Skip GPU detection | detected |
-| `--dpi` | Resolution at which PDF pages are rendered | 200 |
+| `--port` | First port to try | `8000` |
+| `--host` | Address to listen on | `127.0.0.1` |
+| `--backend {rocm,cuda}` | Skip GPU detection | auto |
+| `--dpi` | Resolution at which PDF pages are rendered | `200` |
 | `--no-browser` | Do not open a browser tab | off |
-| `--model` | Hugging Face model id or local folder of the reading model | PaddleOCR-VL-1.8 |
+| `--model` | Hugging Face model ID or local folder for the reading model | `PaddlePaddle/PaddleOCR-VL-1.8` |
 
 Example: `uv run ocr --port 9000 --no-browser`.
 
 ## Where files are stored
 
-The project folder stays small, about 300 KB, so it can sit in a synced folder such as
-Dropbox. Everything large goes into your user cache folder:
+The project folder stays small so it can sit in a synced folder such as Dropbox. Large
+files go into your user cache folder:
 
 | What | Linux | Windows | Change with |
 |---|---|---|---|
@@ -127,34 +132,35 @@ Dropbox. Everything large goes into your user cache folder:
 | Models | `~/.cache/huggingface` | `%USERPROFILE%\.cache\huggingface` | `HF_HOME` |
 | uv download cache | `~/.cache/uv` | `%LOCALAPPDATA%\uv\cache` | `UV_CACHE_DIR` |
 
-`uv run ocr` still creates a `.venv` folder inside the project, but that folder holds only
-the small launcher. The launcher detects the GPU and then starts the app with the
-packages from the cache folder. To free the disk space, delete the `uocr` cache folder; the
-next start rebuilds it.
+`uv run ocr` still creates a `.venv` folder inside the project, but it holds only the
+launcher stub. The launcher detects the GPU and starts the server using the packages from
+the cache folder. To free the disk space, delete the `uocr` cache folder (and the Hugging
+Face or uv cache folders to remove downloaded models and wheels); the next start rebuilds
+them.
 
 ## How it works
 
-`uv run ocr` first checks for an NVIDIA GPU (`nvidia-smi`) and then for an AMD GPU
-(`/dev/kfd`). It then installs the matching PyTorch build, CUDA 13.0 or ROCm 7.2, and
-starts the server.
+`uv run ocr` checks for an NVIDIA GPU (`nvidia-smi` or `/proc/driver/nvidia/gpus`) first
+and then for an AMD GPU (`/dev/kfd`). It installs the matching PyTorch build (CUDA 13.0 or
+ROCm 7.2) into the cached environment and starts the server.
 
 Each page goes through two steps. First, PP-DocLayoutV4 finds the regions of the page
-(paragraphs, headings, tables, formulas, captions, plots and pictures) and their reading
-order. Second, PaddleOCR-VL-1.8 reads each text, table and formula region in that order.
-Plots and pictures are cut out instead of read. Headers, footers, page numbers and text
-inside figures are skipped. If the first step finds no regions, the whole page is read as
-one block.
+(paragraphs, headings, tables, formulas, captions, plots, and pictures) and their reading
+order. Second, PaddleOCR-VL-1.8 reads each text, table, and formula region in that order,
+while plots and pictures are cropped out instead of read. Headers, footers, page numbers,
+and text inside figures are skipped. If layout detection finds no regions, the whole page
+is read as one block.
 
-The layout model sometimes reports the same text twice, for example a whole reference
-list and each entry in it. The app reads such text once. Before a region is read,
-neighbouring regions are blanked out of its image, so a line from the next paragraph
-cannot slip into it. If the reading model starts to repeat the same words without end, the
-app stops that region and marks the cut with `[…]`.
+The layout model sometimes reports the same text twice, for example a whole reference list
+and each entry in it. The app deduplicates those detections so each block is read once.
+Before a region is read, neighboring regions are masked out in white so a line from an
+adjacent block cannot bleed into it. If the reading model gets stuck in a repetition loop,
+the app stops that region and marks the cut with `[…]`.
 
-On AMD GPUs the app sets two variables before PyTorch starts. `MIOPEN_FIND_MODE=FAST`
-skips a kernel search that otherwise takes several minutes for every new page size.
-`HSA_OVERRIDE_GFX_VERSION=11.0.0` lets ROCm run on the Radeon 780M (gfx1103), which ROCm
-does not list as supported.
+On AMD GPUs, the launcher sets `MIOPEN_FIND_MODE=FAST` before PyTorch starts to skip a
+kernel search that otherwise takes several minutes for every new image size. On `gfx1103`
+(Radeon 780M), it also sets `HSA_OVERRIDE_GFX_VERSION=11.0.0` (unless already set) because
+ROCm does not list `gfx1103` as officially supported.
 
-The app reads one document at a time and keeps the last three results in memory for the
-PDF download.
+The app reads one document at a time and keeps the last three runs in memory for the
+Save PDF download.
