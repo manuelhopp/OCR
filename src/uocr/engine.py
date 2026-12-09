@@ -25,8 +25,6 @@ TASKS = {
     "ocr": "OCR:",
     "table": "Table Recognition:",
     "formula": "Formula Recognition:",
-    "chart": "Chart Recognition:",
-    "seal": "Seal Recognition:",
 }
 
 MAX_PIXELS = 1280 * 28 * 28   # upper bound for the vision encoder input, per model card
@@ -124,7 +122,6 @@ class Engine:
         self.device = "cuda"  # torch's ROCm build exposes HIP through the cuda API
         self.dtype = torch.bfloat16
 
-    # -- info ------------------------------------------------------------
     def hardware(self) -> dict:
         if not torch.cuda.is_available():
             return {"backend": self.backend, "device": None}
@@ -137,7 +134,6 @@ class Engine:
             "dtype": str(self.dtype).replace("torch.", ""),
         }
 
-    # -- loading ---------------------------------------------------------
     def load(self) -> None:
         if not torch.cuda.is_available():
             raise RuntimeError(
@@ -155,7 +151,6 @@ class Engine:
             .eval()
         )
 
-    # -- layout ----------------------------------------------------------
     @torch.inference_mode()
     def detect(self, image: Image.Image) -> list[Region]:
         """Regions of a page in reading order (PP-DocLayoutV4)."""
@@ -174,16 +169,14 @@ class Engine:
         regions = [r for _, r in sorted(items, key=lambda t: t[0])]
         # a "chart" inside an "image" (or the reverse) is one figure, keep the larger box
         figs = [r for r in regions if r.is_figure]
-        area = lambda r: (r.box[2] - r.box[0]) * (r.box[3] - r.box[1])
         drop = {id(a) for i, a in enumerate(figs) for j, b in enumerate(figs)
-                if i != j and _inside(a.box, b.box) and (area(a) < area(b) or (area(a) == area(b) and i > j))}
+                if i != j and _inside(a.box, b.box) and (_area(a.box) < _area(b.box) or (_area(a.box) == _area(b.box) and i > j))}
         kept = [r for r in regions if id(r) not in drop]
         # text printed inside a figure (axis labels, legends) belongs to the picture, not the transcript
         kept_figs = [r for r in kept if r.is_figure]
         kept = [r for r in kept if r.is_figure or not any(_inside(r.box, f.box) for f in kept_figs)]
         return _dedupe_text(kept)
 
-    # -- inference -------------------------------------------------------
     @torch.inference_mode()
     def read_page(
         self,
@@ -252,7 +245,9 @@ def _dedupe_text(regions: list[Region]) -> list[Region]:
     """The detector often reports the same text twice (e.g. as `text` and `reference_content` on one
     box) or both a container (`reference`) and every entry inside it. Reading all of them duplicates
     the output, so keep one reading of each piece of text."""
-    plain = lambda r: not r.is_figure and r.label not in SKIP
+    def plain(r: Region) -> bool:
+        return not r.is_figure and r.label not in SKIP
+
     dropped: set[int] = set()
     # 1) same box reported more than once: keep the most confident
     cands = [r for r in regions if plain(r)]
@@ -271,7 +266,7 @@ def _dedupe_text(regions: list[Region]) -> list[Region]:
         if id(a) in dropped:
             continue
         inner = [b for b in regions
-                 if b is not a and id(b) not in dropped and not (b.label in SKIP) and _inside(b.box, a.box)]
+                 if b is not a and id(b) not in dropped and b.label not in SKIP and _inside(b.box, a.box)]
         if not inner:
             continue
         if a.label in TASK_FOR or all(plain(b) and b.style == a.style for b in inner):

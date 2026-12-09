@@ -14,9 +14,9 @@ import webbrowser
 from collections import OrderedDict
 from pathlib import Path
 
-import pymupdf as fitz  # PyMuPDF
+import pymupdf
 import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageDraw, ImageOps
@@ -76,7 +76,7 @@ def _figure(img: Image.Image, box, label: str) -> dict:
 
 
 def _read_crop(img: Image.Image, region, regions) -> Image.Image:
-    """Crop one region for the reader. Neighbouring regions are painted white so that a line of the
+    """Crop one region for the reader. Neighboring regions are painted white so that a line of the
     next entry (boxes often overlap by a few pixels) is not read as part of this one."""
     x0, y0, x1, y1 = region.box
     pad = max(1, round(min(img.size) * 0.004))
@@ -107,8 +107,8 @@ def _rgb(im: Image.Image) -> Image.Image:
     return im.convert("RGB")
 
 
-def _open_pdf(data: bytes) -> fitz.Document:
-    doc = fitz.open(stream=data, filetype="pdf")
+def _open_pdf(data: bytes) -> pymupdf.Document:
+    doc = pymupdf.open(stream=data, filetype="pdf")
     if doc.needs_pass and not doc.authenticate(""):
         doc.close()
         raise ValueError("the PDF is password-protected; remove the password and try again")
@@ -118,14 +118,14 @@ def _open_pdf(data: bytes) -> fitz.Document:
 def _pages(data: bytes, filename: str, dpi: int):
     """First yields (total, None); then (index, PIL image, rendered pixels per PDF point) per page.
     PDFs are rendered lazily page by page."""
-    if data[:5] == b"%PDF-" or filename.lower().endswith(".pdf"):
+    if is_pdf_bytes(data, filename):
         doc = _open_pdf(data)
         total = len(doc)
         yield total, None
         zoom = dpi / 72
         for i, page in enumerate(doc):
             scale = min(zoom, MAX_SIDE / max(page.rect.width, page.rect.height))
-            pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
             yield i, Image.frombytes("RGB", (pix.width, pix.height), pix.samples), scale
         doc.close()
     else:
@@ -151,8 +151,8 @@ def status():
 
 
 @app.post("/api/transcribe")
-async def transcribe(file: UploadFile = File(...), task: str = Form("auto")):
-    from .engine import SKIP, TASKS, Cancelled
+async def transcribe(file: UploadFile = File(...)):
+    from .engine import SKIP, Cancelled
     if state["status"] == "error":
         raise HTTPException(503, state["error"])
     data = await file.read()
@@ -185,7 +185,8 @@ async def transcribe(file: UploadFile = File(...), task: str = Form("auto")):
             if im.getexif().get(274, 1) == 1 and im.format in ("PNG", "JPEG"):
                 job["image_bytes"] = data
             else:
-                buf = io.BytesIO(); _rgb(im).save(buf, "PNG")
+                buf = io.BytesIO()
+                _rgb(im).save(buf, "PNG")
                 job["image_bytes"] = buf.getvalue()
         except Exception:
             job_lock.release()
@@ -211,8 +212,9 @@ async def transcribe(file: UploadFile = File(...), task: str = Form("auto")):
             total, _ = next(gen)
             emit("meta", pages=total, filename=filename, job=job_id)
             t0, tokens = time.time(), 0
-            first = {"t": None, "n": 0}  # decode speed excludes the prefill wait
-            cur = {"blk": None}
+            first_t: float | None = None  # decode speed excludes the prefill wait
+            first_n = 0
+            cur_blk: dict | None = None
             for idx, img, scale in gen:
                 if cancel.is_set():
                     raise Cancelled()
@@ -229,19 +231,20 @@ async def transcribe(file: UploadFile = File(...), task: str = Form("auto")):
                     tokens += 1
 
                 def on_text(s: str):
-                    if cur["blk"] is not None:
-                        cur["blk"]["text"] += s
+                    nonlocal first_t, first_n
+                    if cur_blk is not None:
+                        cur_blk["text"] += s
                     now = time.time()
-                    if first["t"] is None:
-                        first["t"], first["n"] = now, tokens
-                    dt = now - first["t"]
-                    rate = round((tokens - first["n"]) / dt, 1) if dt > 0.5 else None
+                    if first_t is None:
+                        first_t, first_n = now, tokens
+                    dt = now - first_t
+                    rate = round((tokens - first_n) / dt, 1) if dt > 0.5 else None
                     emit("text", text=s, tokens=tokens, elapsed=round(now - t0, 2), rate=rate)
 
                 if not regions:  # layout found nothing: read the whole page as one block
                     emit("block", style="text", region=-1)
-                    cur["blk"] = {"box": (0, 0, img.width, img.height), "text": ""}
-                    pg["blocks"].append(cur["blk"])
+                    cur_blk = {"box": (0, 0, img.width, img.height), "text": ""}
+                    pg["blocks"].append(cur_blk)
                     eng.read_page(img, "ocr", on_text, on_token, cancel)
                     continue
                 for n, r in enumerate(regions):
@@ -251,11 +254,11 @@ async def transcribe(file: UploadFile = File(...), task: str = Form("auto")):
                         continue
                     emit("region", index=n)
                     if r.is_figure:
-                        emit("figure", region=n, **_figure(img, r.box, r.label))
+                        emit("figure", **_figure(img, r.box, r.label))
                         continue
                     emit("block", style=r.style, region=n)
-                    cur["blk"] = {"box": r.box, "text": ""}
-                    pg["blocks"].append(cur["blk"])
+                    cur_blk = {"box": r.box, "text": ""}
+                    pg["blocks"].append(cur_blk)
                     try:
                         eng.read_page(_read_crop(img, r, regions), r.task, on_text, on_token, cancel)
                     except Cancelled:

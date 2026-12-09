@@ -1,5 +1,5 @@
 """Build a searchable PDF: the original pages plus an invisible text layer (an optional-content
-layer named "OCR text") holding the recognised text, positioned on the region it was read from."""
+layer named "OCR text") holding the recognized text, positioned on the region it was read from."""
 from __future__ import annotations
 
 import html
@@ -10,7 +10,7 @@ import pymupdf
 
 LAYER = "OCR text"
 IMAGE_DPI = 150  # page size used when the source is a plain image
-_SIZES = (13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3)
+_SIZES = (13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2.5, 2)
 
 
 def plain(text: str) -> str:
@@ -40,7 +40,7 @@ def _write(page: pymupdf.Page, rect: pymupdf.Rect, text: str, ocg: int) -> None:
     """Largest font size at which the text fits the region; shrinks until it does."""
     font = _font(text)
     best = None
-    for size in _SIZES + (2.5, 2):
+    for size in _SIZES:
         if size > max(2.0, rect.height):
             continue
         tw = pymupdf.TextWriter(page.rect)

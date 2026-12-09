@@ -56,7 +56,6 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 22.5rem 1fr
 }
 .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-wash); }
 .drop.over { border-style: solid; }
-.drop.disabled { opacity: .55; pointer-events: none; }
 .drop-main { font-size: 1.2rem; font-weight: 650; line-height: 1.25; }
 .drop-sub { font-size: 15px; color: var(--soft); }
 .drop-sub u { color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }

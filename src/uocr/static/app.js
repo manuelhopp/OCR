@@ -3,7 +3,6 @@ const drop = $("drop"), fileInput = $("file"), sheet = $("sheet");
 let controller = null, pages = [], current = null, lastName = "transcript";
 let followTail = true, figCount = 0, jobId = null;
 
-// ---------- server status ----------
 async function poll() {
   try {
     const s = await (await fetch("/api/status")).json();
@@ -12,13 +11,12 @@ async function poll() {
     $("hw").textContent = h && h.device ? `${h.device} · ${s.backend} · ${h.dtype}` : `${s.backend}`;
     if (s.status === "ready") { if (!controller) setState(""); return; }
     if (s.status === "error") { setState(s.error, "err"); return; }
-    if (!controller) setState("Loading models… you can already drop a document. The first start downloads about 2 GB.", "busy");
+    if (!controller) setState("Loading models… you can drop a document now. The first start downloads about 2 GB.", "busy");
   } catch { setState("Server not reachable", "err"); }
   setTimeout(poll, 1500);
 }
 function setState(t, kind = "") { const e = $("state"); e.textContent = t; e.dataset.kind = kind; }
 
-// ---------- file intake ----------
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", (e) => { if (!drop.contains(e.relatedTarget)) drop.classList.remove("over"); });
 drop.addEventListener("drop", (e) => {
@@ -30,8 +28,7 @@ fileInput.addEventListener("change", () => { if (fileInput.files[0]) start(fileI
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", (e) => { if (!drop.contains(e.target)) e.preventDefault(); });
 
-// ---------- scrolling: follow the stream until the reader scrolls by hand ----------
-// Following pauses when the newest text scrolls out of view and resumes once it is back in view.
+// Follow the newest text until the user scrolls up, then resume once it is back in view.
 function tailVisible() {
   if (!current) return true;
   const t = current.body.lastElementChild || current.el.firstElementChild;   // newest block, or the page heading
@@ -47,7 +44,6 @@ function follow(el, tail) {
   if (over > 0) sheet.scrollTop += over;                                                  // keep the newest text visible
 }
 
-// ---------- page / block / figure elements ----------
 function addPage(n, total, preview, regions) {
   endBlock();
   const el = document.createElement("section");
@@ -143,7 +139,6 @@ function addFigure(d) {
   current.items.push({ type: "figure", src: d.src, name });
 }
 
-// ---------- transcription ----------
 async function start(file) {
   if (controller) controller.abort();
   pages = []; current = null; followTail = true; figCount = 0; jobId = null;
@@ -187,7 +182,7 @@ async function start(file) {
         } else if (ev === "status") setState(data.text, "busy");
         else if (ev === "region") setActive(data.index);
         else if (ev === "block") startBlock(data.style);
-        else if (ev === "figure") { setActive(data.region); addFigure(data); $("copy").disabled = $("save").disabled = false; follow(current.el, current.body.lastElementChild); }
+        else if (ev === "figure") { addFigure(data); $("copy").disabled = $("save").disabled = false; follow(current.el, current.body.lastElementChild); }
         else if (ev === "text") {
           if (!current.block) startBlock("text");
           const b = current.block;
@@ -218,7 +213,6 @@ async function start(file) {
 function fmt(s) { s = Math.round(s); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`; }
 $("stop").addEventListener("click", () => controller && controller.abort());
 
-// ---------- export ----------
 const hasFigures = () => pages.some((p) => p.items.some((i) => i.type === "figure"));
 function updateSave() {
   const b = $("save"); b.textContent = hasFigures() ? "Save .zip" : "Save .md";
@@ -285,7 +279,6 @@ function zip(files) {
   return new Blob([...parts, ...central, new Uint8Array(e.buffer)]);
 }
 
-// ---------- original-page preview toggle (remembered) ----------
 const prev = $("preview");
 prev.checked = localStorage.getItem("uocr.preview") !== "0";
 function applyPreview() { sheet.classList.toggle("no-preview", !prev.checked); localStorage.setItem("uocr.preview", prev.checked ? "1" : "0"); }
