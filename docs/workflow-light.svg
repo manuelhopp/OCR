@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 228" width="960" height="228" role="img" aria-label="A PDF or image goes to layout detection (PP-DocLayoutV4). Text, tables and formulas are read by PaddleOCR-VL-1.8; plots and pictures are saved as images. Output: Markdown or ZIP, and a searchable PDF.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#15130f"/></marker></defs>
+<rect x="9.0" y="71.0" width="202" height="90" fill="none" stroke="#15130f" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="24" y="100" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" font-size="16" font-weight="650" fill="#15130f">PDF or image</text>
+<text x="24" y="124" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">dropped into the browser</text>
+<rect x="248.75" y="70.75" width="194.5" height="90.5" fill="none" stroke="#15130f" stroke-width="1.5"/>
+<text x="264" y="100" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" font-size="16" font-weight="650" fill="#15130f">Layout detection</text>
+<text x="264" y="124" font-family="ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#5c5648">PP-DocLayoutV4</text>
+<text x="264" y="144" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">regions in reading order</text>
+<rect x="505.0" y="15.0" width="206" height="90" fill="none" stroke="#a82f14" stroke-width="2"/>
+<text x="520" y="44" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" font-size="16" font-weight="650" fill="#15130f">Text recognition</text>
+<text x="520" y="68" font-family="ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#5c5648">PaddleOCR-VL-1.8</text>
+<text x="520" y="88" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">text, tables, formulas</text>
+<rect x="505.0" y="127.0" width="206" height="90" fill="none" stroke="#a82f14" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="520" y="156" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" font-size="16" font-weight="650" fill="#15130f">Figures</text>
+<text x="520" y="180" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">plots and pictures,</text>
+<text x="520" y="200" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">saved as images</text>
+<rect x="776.75" y="70.75" width="174.5" height="90.5" fill="none" stroke="#15130f" stroke-width="1.5"/>
+<text x="792" y="100" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" font-size="16" font-weight="650" fill="#15130f">Output</text>
+<text x="792" y="124" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">Markdown or ZIP,</text>
+<text x="792" y="144" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-size="14" fill="#3d392f">searchable PDF</text>
+<path d="M212 116 H244" fill="none" stroke="#15130f" stroke-width="1.5" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M444 116 H472 V60 H500" fill="none" stroke="#15130f" stroke-width="1.5" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M472 116 V172 H500" fill="none" stroke="#15130f" stroke-width="1.5" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M712 60 H744 V116 H772" fill="none" stroke="#15130f" stroke-width="1.5" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M712 172 H744 V116" fill="none" stroke="#15130f" stroke-width="1.5" stroke-linejoin="miter"/>
+<text x="248" y="192" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-style="italic" font-size="14" fill="#3d392f">Headers, footers and page</text>
+<text x="248" y="211" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif" font-style="italic" font-size="14" fill="#3d392f">numbers are skipped.</text>
+</svg>

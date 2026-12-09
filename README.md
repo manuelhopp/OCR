@@ -11,6 +11,11 @@ the regions on a page, and
 [PaddleOCR-VL-1.8](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8) (0.9B parameters)
 reads them.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/workflow-dark.svg">
+  <img alt="A PDF or image goes to layout detection (PP-DocLayoutV4). Text, tables and formulas are read by PaddleOCR-VL-1.8; plots and pictures are saved as images. Output: Markdown or ZIP, and a searchable PDF." src="docs/workflow-light.svg" width="100%">
+</picture>
+
 ## Requirements
 
 | GPU | Linux | Windows |
