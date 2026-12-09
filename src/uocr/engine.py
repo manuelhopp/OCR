@@ -8,6 +8,7 @@ from typing import Callable
 import torch
 from PIL import Image
 from transformers import (
+    AutoConfig,
     AutoImageProcessor,
     AutoModelForImageTextToText,
     AutoModelForObjectDetection,
@@ -146,7 +147,8 @@ class Engine:
         self.layout = AutoModelForObjectDetection.from_pretrained(LAYOUT_ID).to(self.device).eval()
         self.processor = AutoProcessor.from_pretrained(self.model_id)
         self.model = (
-            AutoModelForImageTextToText.from_pretrained(self.model_id, dtype=self.dtype)
+            AutoModelForImageTextToText.from_pretrained(self.model_id, config=_untied_config(self.model_id),
+                                                        dtype=self.dtype)
             .to(self.device)
             .eval()
         )
@@ -219,6 +221,17 @@ class Engine:
             raise Cancelled()
         if guard.fired:
             on_text(" […]")  # mark the cut-off so the reader knows text was dropped
+
+
+def _untied_config(model_id: str):
+    """The checkpoint config asks to share the input embeddings with the output layer, but the
+    checkpoint stores two different matrices. transformers then loads both as stored (correct) and
+    warns on every start; declaring them untied gives the same model without the warning."""
+    config = AutoConfig.from_pretrained(model_id)
+    config.tie_word_embeddings = False
+    if getattr(config, "text_config", None) is not None:
+        config.text_config.tie_word_embeddings = False
+    return config
 
 
 def _inside(a, b, tol: float = 0.85) -> bool:
