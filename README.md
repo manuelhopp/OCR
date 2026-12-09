@@ -44,6 +44,19 @@ yet.
 
 ## Quickstart
 
+### With an agent
+
+If you use a coding agent, point it at [AGENTS.md](AGENTS.md). It walks the agent through
+checking your GPU, driver, and free disk space, installing what is missing, and starting or
+running the app when you ask.
+
+To install from scratch, give the agent:
+
+> Set up and start `https://github.com/manuelhopp/OCR` following `AGENTS.md`.
+
+Inside an existing clone, most coding agents read `AGENTS.md` automatically; ask the agent to
+set up or start the app.
+
 ### Linux
 
 1. Install uv:
