@@ -46,7 +46,7 @@ not been tested yet.
 2. Download the app:
 
    ```bash
-   git clone https://github.com/mds-hopp/OCR.git
+   git clone https://github.com/manuelhopp/OCR.git
    ```
 
 3. Start it:
@@ -66,7 +66,7 @@ not been tested yet.
 2. Download the app:
 
    ```powershell
-   git clone https://github.com/mds-hopp/OCR.git
+   git clone https://github.com/manuelhopp/OCR.git
    ```
 
 3. Start it:
