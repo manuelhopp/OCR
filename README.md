@@ -22,9 +22,9 @@ On both Linux and Windows, you need:
 
 - [uv](https://docs.astral.sh/uv/), the Python package manager (installs Python 3.12
   automatically).
-- About 20 GB of free disk space: about 15 GB for PyTorch and other Python packages, about
-  2 GB for the models, plus the uv download cache.
-- About 3 GB of free GPU memory.
+- ~20 GB of free disk space (~15 GB for PyTorch and other Python packages, ~2 GB for the
+  models, plus the uv download cache).
+- ~3 GB of free GPU memory.
 
 Depending on your GPU, you also need:
 

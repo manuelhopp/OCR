@@ -11,7 +11,7 @@ async function poll() {
     $("hw").textContent = h && h.device ? `${h.device} · ${s.backend} · ${h.dtype}` : `${s.backend}`;
     if (s.status === "ready") { if (!controller) setState(""); return; }
     if (s.status === "error") { setState(s.error, "err"); return; }
-    if (!controller) setState("Loading models… you can drop a document now. The first start downloads about 2 GB.", "busy");
+    if (!controller) setState("Loading models… you can drop a document now. The first start downloads ~2 GB.", "busy");
   } catch { setState("Server not reachable", "err"); }
   setTimeout(poll, 1500);
 }
