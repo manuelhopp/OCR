@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCR</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>OCR</h1>
+  <p class="model" id="model">PaddleOCR-VL-1.8</p>
+  <p class="hw" id="hw">starting…</p>
+</header>
+
+<main>
+  <aside class="source">
+    <p class="step">1 · Add a document</p>
+    <label class="drop" id="drop" tabindex="0">
+      <input type="file" id="file" accept="application/pdf,image/*" hidden>
+      <span class="drop-main" id="dropMain">Drop a PDF or image here</span>
+      <span class="drop-sub" id="dropSub">or <u>choose a file</u></span>
+    </label>
+
+    <p class="note">Text, tables, formulas and figures are found automatically, in reading order.</p>
+
+    <section class="job" id="job" hidden>
+      <p class="fname" id="fname"></p>
+      <div class="bar"><i id="bar"></i></div>
+      <dl>
+        <div><dt>Page</dt><dd id="pg">–</dd></div>
+        <div><dt>Figures</dt><dd id="fg">0</dd></div>
+        <div><dt>Tokens out</dt><dd id="tk">–</dd></div>
+        <div><dt>Speed</dt><dd id="sp">–</dd></div>
+        <div><dt>Time</dt><dd id="tm">–</dd></div>
+      </dl>
+      <button type="button" id="stop" class="stop">Stop</button>
+    </section>
+  </aside>
+
+  <section class="sheet-wrap">
+    <div class="tools">
+      <span id="state" class="state" role="status"></span>
+      <span class="spacer"></span>
+      <label class="toggle"><input type="checkbox" id="preview" checked> Show original</label>
+      <button type="button" id="copy" disabled>Copy</button>
+      <button type="button" id="save" disabled>Save .md</button>
+      <button type="button" id="savepdf" disabled title="Original pages plus an invisible, searchable text layer (pages that already contain text are left as they are)">Save PDF</button>
+    </div>
+    <article class="sheet" id="sheet" aria-live="polite">
+      <p class="empty" id="empty">The transcription appears here while the model reads.</p>
+    </article>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
