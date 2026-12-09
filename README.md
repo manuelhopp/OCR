@@ -164,3 +164,14 @@ ROCm does not list `gfx1103` as officially supported.
 
 The app reads one document at a time and keeps the last three runs in memory for the
 Save PDF download.
+
+## License
+
+The code in this repository is licensed under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change and share it for
+any noncommercial purpose, such as personal projects, research, teaching, or work at a
+charity, school, public research institution, or government agency. Commercial use needs
+the author's permission.
+
+The models are not part of this repository. The app downloads them from Hugging Face, and
+their own licenses apply; see the model pages linked at the top.

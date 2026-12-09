@@ -3,6 +3,8 @@ name = "uocr"
 version = "0.1.0"
 description = "Local web UI for PaddleOCR-VL-1.8 with live streaming transcription"
 requires-python = ">=3.12,<3.13"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE.md"]
 # The launcher itself needs nothing beyond the standard library, so the `.venv` that
 # `uv run ocr` creates in this folder stays a tiny stub. Everything heavy goes into a
 # per-backend environment outside the project (see cli.py).
